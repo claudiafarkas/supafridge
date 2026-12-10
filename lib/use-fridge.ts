@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { NOTE_COLORS, SEED_ITEMS, SEED_TODOS } from "./seed";
+import { NOTE_COLORS, SEED_CONTENTS, SEED_ITEMS, SEED_TODOS } from "./seed";
 import { getSupabase, publicPhotoUrl } from "./supabase";
-import type { FridgeItem, FridgeStyle, NotePayload, Photo, Stroke, Todo } from "./types";
+import type { FridgeContent, FridgeItem, FridgeStyle, NotePayload, Photo, Stroke, Todo } from "./types";
 
 type ItemRow = FridgeItem & { payload: NotePayload | null };
 type TodoRow = Todo;
@@ -29,21 +29,24 @@ export function useFridge() {
   const [todos, setTodos] = useState<Todo[]>(supabase ? [] : SEED_TODOS);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const [contents, setContents] = useState<FridgeContent[]>(supabase ? [] : SEED_CONTENTS);
   const [live, setLive] = useState(false);
   const [ready, setReady] = useState(!supabase);
   const [error, setError] = useState<string | null>(null);
   const dragId = useRef<string | null>(null);
   const editingId = useRef<string | null>(null);
   const reloadTimer = useRef<number | null>(null);
+  const stocked = useRef(false);
 
   const loadAll = useCallback(async () => {
     if (!supabase) return;
-    const [room, itemRes, todoRes, photoRes, strokeRes] = await Promise.all([
+    const [room, itemRes, todoRes, photoRes, strokeRes, contentRes] = await Promise.all([
       supabase.from("fridge_room").select("style").eq("id", 1).maybeSingle(),
       supabase.from("fridge_items").select("*"),
       supabase.from("fridge_todos").select("*").order("position", { ascending: true }),
       supabase.from("fridge_photos").select("*").order("slot", { ascending: true }),
       supabase.from("fridge_strokes").select("*").order("created_at", { ascending: true }),
+      supabase.from("fridge_contents").select("*").order("created_at", { ascending: true }),
     ]);
     const firstError =
       room.error || itemRes.error || todoRes.error || photoRes.error || strokeRes.error;
@@ -101,6 +104,20 @@ export function useFridge() {
       })),
     );
     setStrokes((strokeRes.data ?? []) as StrokeRow[]);
+    if (contentRes.error) {
+      if (!stocked.current) setContents(SEED_CONTENTS);
+    } else {
+      let nextContents = (contentRes.data ?? []) as FridgeContent[];
+      if (!stocked.current && nextContents.length === 0) {
+        const seeded = await supabase.from("fridge_contents").upsert(SEED_CONTENTS, {
+          onConflict: "id",
+          ignoreDuplicates: true,
+        });
+        if (!seeded.error) nextContents = SEED_CONTENTS;
+      }
+      setContents(nextContents.map((row) => ({ ...row, shelf: Number(row.shelf) })));
+    }
+    stocked.current = true;
     setReady(true);
   }, [supabase]);
 
@@ -116,6 +133,7 @@ export function useFridge() {
       .on("postgres_changes", { event: "*", schema: "public", table: "fridge_todos" }, () => schedule())
       .on("postgres_changes", { event: "*", schema: "public", table: "fridge_photos" }, () => schedule())
       .on("postgres_changes", { event: "*", schema: "public", table: "fridge_strokes" }, () => schedule())
+      .on("postgres_changes", { event: "*", schema: "public", table: "fridge_contents" }, () => schedule())
       .subscribe((status) => setLive(status === "SUBSCRIBED"));
 
     function schedule() {
@@ -267,6 +285,23 @@ export function useFridge() {
     if (deleteError) setError(deleteError.message);
   }
 
+  async function addContent(name: string, emoji: string, shelf: number) {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const draft: FridgeContent = { id: crypto.randomUUID(), name: trimmed, emoji, shelf };
+    setContents((prev) => [...prev, draft]);
+    if (!supabase) return;
+    const { error: insertError } = await supabase.from("fridge_contents").insert(draft);
+    if (insertError) setError(insertError.message);
+  }
+
+  async function removeContent(id: string) {
+    setContents((prev) => prev.filter((item) => item.id !== id));
+    if (!supabase) return;
+    const { error: deleteError } = await supabase.from("fridge_contents").delete().eq("id", id);
+    if (deleteError) setError(deleteError.message);
+  }
+
   async function savePhotos(kind: "frame" | "strip", blobs: Blob[]) {
     if (!supabase) {
       setPhotos((prev) => {
@@ -327,6 +362,7 @@ export function useFridge() {
     todos,
     photos,
     strokes,
+    contents,
     dragId,
     setStyle,
     placeItem,
@@ -341,6 +377,8 @@ export function useFridge() {
     deleteTodo,
     addStroke,
     clearStrokes,
+    addContent,
+    removeContent,
     savePhotos,
   };
 }

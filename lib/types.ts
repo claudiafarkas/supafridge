@@ -41,4 +41,13 @@ export type Stroke = {
   points: { x: number; y: number }[];
 };
 
+export type FridgeContent = {
+  id: string;
+  name: string;
+  shelf: number;
+  emoji: string;
+};
+
+export const FOOD_EMOJIS = ["🥛", "🧀", "🥒", "🍇", "🥚", "🍕", "🍰", "🥕", "🍾", "🥡", "🍋", "🧈"] as const;
+
 export const MARKER_COLORS = ["#1c1917", "#e11d48", "#2563eb", "#16a34a", "#67e8f9"] as const;

@@ -2,19 +2,20 @@
 
 import { useRef, useState } from "react";
 import { Booth } from "@/components/booth";
+import { FridgeInside } from "@/components/inside";
 import { PhotoFrame, PhotoStrip, StickyNote, TodoList, Whiteboard } from "@/components/widgets";
 import { useFridge } from "@/lib/use-fridge";
 import type { FridgeItem, FridgeStyle } from "@/lib/types";
 
 const STYLES: { id: FridgeStyle; label: string }[] = [
   { id: "modern", label: "Modern" },
-  { id: "oldschool", label: "Old school" },
+  { id: "oldschool", label: "Smeg" },
   { id: "futuristic", label: "Futuristic" },
 ];
 
 const TAGLINE: Record<FridgeStyle, string> = {
   modern: "A very clean place to forget the leftovers.",
-  oldschool: "If it is on the door, it is basically a law.",
+  oldschool: "Pastel, rounded, and a little judgmental.",
   futuristic: "Cold storage for warm takes.",
 };
 
@@ -40,6 +41,7 @@ export function FridgeApp() {
   const drag = useRef<{ id: string; dx: number; dy: number; x: number; y: number; z: number } | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [booth, setBooth] = useState<"frame" | "strip" | null>(null);
+  const [open, setOpen] = useState(false);
 
   function pointerPercent(event: React.PointerEvent) {
     const rect = doorRef.current?.getBoundingClientRect();
@@ -53,6 +55,7 @@ export function FridgeApp() {
   function handlers(item: FridgeItem) {
     return {
       onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
+        if (open) return;
         const point = pointerPercent(event);
         const z = Math.max(...fridge.items.map((entry) => entry.z_index)) + 1;
         drag.current = { id: item.id, dx: point.x - item.x, dy: point.y - item.y, x: item.x, y: item.y, z };
@@ -107,6 +110,9 @@ export function FridgeApp() {
           ))}
         </div>
         <div className="top-actions">
+          <button type="button" className="stick" aria-pressed={open} onClick={() => setOpen((value) => !value)}>
+            {open ? "Close the door" : "Open the fridge"}
+          </button>
           <button type="button" className="stick" onClick={() => void fridge.addNote()}>
             Stick a note
           </button>
@@ -117,12 +123,18 @@ export function FridgeApp() {
       </header>
 
       <main className="stage">
-        <div className={`fridge ${draggingId ? "is-dragging" : ""}`}>
+        <div className={`fridge ${open ? "is-open" : ""} ${draggingId ? "is-dragging" : ""}`}>
           <div className="depth" />
-          <div className="door" ref={doorRef}>
+          <div className="cabinet">
+            <FridgeInside
+              contents={fridge.contents}
+              onAdd={(name, emoji, shelf) => void fridge.addContent(name, emoji, shelf)}
+              onRemove={(id) => void fridge.removeContent(id)}
+            />
+            <div className="door" ref={doorRef}>
             <div className="shine" />
             <div className="handle" />
-            <p className="badge">{fridge.style === "futuristic" ? "UNIT 09" : fridge.style === "oldschool" ? "ICE BOX" : "NO FROST"}</p>
+            <p className="badge">{fridge.style === "futuristic" ? "UNIT 09" : fridge.style === "oldschool" ? "SUPA" : "NO FROST"}</p>
             {fridge.items
               .slice()
               .sort((a, b) => a.z_index - b.z_index)
@@ -176,6 +188,7 @@ export function FridgeApp() {
                   />
                 );
               })}
+            </div>
           </div>
         </div>
       </main>

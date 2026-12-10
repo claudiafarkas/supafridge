@@ -1,4 +1,4 @@
-import type { FridgeItem, Todo } from "./types";
+import type { FridgeContent, FridgeItem, Todo } from "./types";
 
 export const SEED_ITEMS: FridgeItem[] = [
   {
@@ -79,3 +79,10 @@ export const SEED_TODOS: Todo[] = [
 ];
 
 export const NOTE_COLORS = ["lemon", "pink", "sky", "mint"] as const;
+
+export const SEED_CONTENTS: FridgeContent[] = [
+  { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1", name: "Oat milk, mostly gone", shelf: 0, emoji: "🥛" },
+  { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2", name: "Cheese with a past", shelf: 1, emoji: "🧀" },
+  { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3", name: "One heroic pickle", shelf: 1, emoji: "🥒" },
+  { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4", name: "A single grape", shelf: 2, emoji: "🍇" },
+];

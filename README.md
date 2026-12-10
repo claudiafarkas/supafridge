@@ -17,7 +17,7 @@ Open the URL Next prints. Without keys, the door still works on that one screen.
 ## Supabase
 
 1. Create a project named `supafridge`. Leave **Enable Data API** on. Leave automatic API grants and automatic RLS off. This repo’s SQL turns those on for the fridge tables only.
-2. In the SQL editor, run [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql). That creates the tables, the photo bucket, the row policies, and realtime.
+2. In the SQL editor, run [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql), then [`supabase/migrations/002_contents.sql`](supabase/migrations/002_contents.sql). That creates the tables, the photo bucket, the shelves inside the fridge, and realtime.
 3. In **Project Settings → API**, copy the project URL and the anon (or publishable) key into `.env.local`.
 
 ```
@@ -36,3 +36,4 @@ The anon key can read and write the fridge tables. That is what makes the door s
 - **Frame** and **photo strip** upload JPEGs to the `fridge-photos` bucket and record them on `fridge_photos`.
 - **Reminders** are rows on `fridge_todos`.
 - **Notes** and every magnet’s position are rows on `fridge_items`.
+- **Inside the fridge**, each thing on a shelf is a row on `fridge_contents`.
