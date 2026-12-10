@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { MARKER_COLORS, type FridgeItem, type FridgeStyle, type Photo, type Stroke, type Todo } from "@/lib/types";
 
+const CHALK_COLORS = ["#f4f1e8", "#f6e27a", "#f3a6b8", "#9fd7e8", "#c8e6b0"] as const;
+
 type DragHandlers = {
   onPointerDown: (event: React.PointerEvent<HTMLElement>) => void;
   onPointerMove: (event: React.PointerEvent<HTMLElement>) => void;
@@ -91,7 +93,10 @@ export function Whiteboard({
   const boardRef = useRef<HTMLDivElement>(null);
   const drawing = useRef<{ x: number; y: number }[] | null>(null);
   const [draft, setDraft] = useState<{ x: number; y: number }[] | null>(null);
-  const [color, setColor] = useState(style === "futuristic" ? "#67e8f9" : "#1c1917");
+  const colors = style === "oldschool" ? CHALK_COLORS : MARKER_COLORS;
+  const [color, setColor] = useState(
+    style === "oldschool" ? "#f4f1e8" : style === "futuristic" ? "#67e8f9" : "#1c1917",
+  );
 
   function point(event: React.PointerEvent) {
     const rect = boardRef.current?.getBoundingClientRect();
@@ -129,7 +134,7 @@ export function Whiteboard({
     drawing.current = null;
     setDraft(null);
     if (!points || points.length < 2) return;
-    onStroke({ color, width: style === "futuristic" ? 1.5 : 2.3, points });
+    onStroke({ color, width: style === "futuristic" ? 1.5 : style === "oldschool" ? 3.2 : 2.3, points });
   }
 
   const visible = draft ? [...strokes, { id: "draft", color, width: 2.3, points: draft }] : strokes;
@@ -144,7 +149,7 @@ export function Whiteboard({
         transform: `rotate(${item.rotation}deg)`,
       }}
     >
-      <Grab label="Whiteboard" drag={drag} />
+      <Grab label={style === "oldschool" ? "Chalk" : "Whiteboard"} drag={drag} />
       <div
         className="board"
         role="application"
@@ -169,10 +174,12 @@ export function Whiteboard({
             />
           ))}
         </svg>
-        {strokes.length === 0 && !draft ? <p className="board-hint">Draw something unwise.</p> : null}
+        {strokes.length === 0 && !draft ? (
+          <p className="board-hint">{style === "oldschool" ? "Chalk something foolish." : "Draw something unwise."}</p>
+        ) : null}
       </div>
       <div className="board-tools">
-        {MARKER_COLORS.map((swatch) => (
+        {colors.map((swatch) => (
           <button
             key={swatch}
             type="button"
@@ -183,7 +190,7 @@ export function Whiteboard({
           />
         ))}
         <button type="button" className="wipe" onClick={onClear}>
-          Wipe
+          {style === "oldschool" ? "Erase" : "Wipe"}
         </button>
       </div>
     </article>
@@ -193,11 +200,13 @@ export function Whiteboard({
 export function PhotoFrame({
   item,
   photo,
+  style,
   drag,
   onOpen,
 }: {
   item: FridgeItem;
   photo?: Photo;
+  style: FridgeStyle;
   drag: DragHandlers;
   onOpen: () => void;
 }) {
@@ -211,9 +220,13 @@ export function PhotoFrame({
         transform: `rotate(${item.rotation}deg)`,
       }}
     >
-      <Grab label="Frame" className="grab-slim" drag={drag} />
+      <Grab label={style === "oldschool" ? "Portrait" : "Frame"} className="grab-slim" drag={drag} />
       <button type="button" className="frame-face" onClick={onOpen}>
-        {photo ? <img src={photo.url} alt="Selfie on the fridge" /> : <span>Tap for a selfie</span>}
+        {photo ? (
+          <img src={photo.url} alt="Selfie on the fridge" />
+        ) : (
+          <span>{style === "oldschool" ? "Sit for a portrait" : "Tap for a selfie"}</span>
+        )}
       </button>
     </article>
   );
@@ -222,11 +235,13 @@ export function PhotoFrame({
 export function PhotoStrip({
   item,
   photos,
+  style,
   drag,
   onOpen,
 }: {
   item: FridgeItem;
   photos: Photo[];
+  style: FridgeStyle;
   drag: DragHandlers;
   onOpen: () => void;
 }) {
@@ -248,7 +263,7 @@ export function PhotoStrip({
             {photo ? <img src={photo.url} alt="" /> : <span>{index + 1}</span>}
           </span>
         ))}
-        <span className="strip-caption">SUPA</span>
+        <span className="strip-caption">{style === "oldschool" ? "Supa Booth" : "SUPA"}</span>
       </button>
     </article>
   );
@@ -257,6 +272,7 @@ export function PhotoStrip({
 export function TodoList({
   item,
   todos,
+  style,
   drag,
   onAdd,
   onToggle,
@@ -264,6 +280,7 @@ export function TodoList({
 }: {
   item: FridgeItem;
   todos: Todo[];
+  style: FridgeStyle;
   drag: DragHandlers;
   onAdd: (text: string) => void;
   onToggle: (id: string, done: boolean) => void;
@@ -286,7 +303,7 @@ export function TodoList({
         transform: `rotate(${item.rotation}deg)`,
       }}
     >
-      <Grab label="Reminders" drag={drag} />
+      <Grab label={style === "oldschool" ? "Don't forget" : "Reminders"} drag={drag} />
       <ul>
         {todos.length === 0 ? <li className="todo-empty">Nothing rotting yet.</li> : null}
         {todos.map((todo) => (
@@ -317,7 +334,7 @@ export function TodoList({
           aria-label="Add a reminder"
           onChange={(event) => setDraft(event.target.value)}
         />
-        <button type="submit">Add</button>
+        <button type="submit">{style === "oldschool" ? "Jot" : "Add"}</button>
       </form>
     </article>
   );

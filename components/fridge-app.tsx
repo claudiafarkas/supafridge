@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Booth } from "@/components/booth";
+import { Booth, requestCamera } from "@/components/booth";
 import { FridgeInside } from "@/components/inside";
 import { PhotoFrame, PhotoStrip, StickyNote, TodoList, Whiteboard } from "@/components/widgets";
 import { useFridge } from "@/lib/use-fridge";
@@ -41,6 +41,7 @@ export function FridgeApp() {
   const drag = useRef<{ id: string; dx: number; dy: number; x: number; y: number; z: number } | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [booth, setBooth] = useState<"frame" | "strip" | null>(null);
+  const [cameraRequest, setCameraRequest] = useState<Promise<MediaStream> | null>(null);
   const [open, setOpen] = useState(false);
 
   function pointerPercent(event: React.PointerEvent) {
@@ -84,6 +85,11 @@ export function FridgeApp() {
     };
   }
 
+  function openBooth(mode: "frame" | "strip") {
+    setCameraRequest(requestCamera());
+    setBooth(mode);
+  }
+
   const framePhoto = fridge.photos.filter((photo) => photo.kind === "frame").at(-1);
   const stripPhotos = fridge.photos.filter((photo) => photo.kind === "strip");
 
@@ -124,7 +130,6 @@ export function FridgeApp() {
 
       <main className="stage">
         <div className={`fridge ${open ? "is-open" : ""} ${draggingId ? "is-dragging" : ""}`}>
-          <div className="depth" />
           <div className="cabinet">
             <FridgeInside
               contents={fridge.contents}
@@ -168,12 +173,26 @@ export function FridgeApp() {
                 }
                 if (item.kind === "frame") {
                   return (
-                    <PhotoFrame key={item.id} item={item} photo={framePhoto} drag={drag} onOpen={() => setBooth("frame")} />
+                    <PhotoFrame
+                      key={item.id}
+                      item={item}
+                      photo={framePhoto}
+                      style={fridge.style}
+                      drag={drag}
+                      onOpen={() => openBooth("frame")}
+                    />
                   );
                 }
                 if (item.kind === "strip") {
                   return (
-                    <PhotoStrip key={item.id} item={item} photos={stripPhotos} drag={drag} onOpen={() => setBooth("strip")} />
+                    <PhotoStrip
+                      key={item.id}
+                      item={item}
+                      photos={stripPhotos}
+                      style={fridge.style}
+                      drag={drag}
+                      onOpen={() => openBooth("strip")}
+                    />
                   );
                 }
                 return (
@@ -181,6 +200,7 @@ export function FridgeApp() {
                     key={item.id}
                     item={item}
                     todos={fridge.todos}
+                    style={fridge.style}
                     drag={drag}
                     onAdd={(text) => void fridge.addTodo(text)}
                     onToggle={(id, done) => void fridge.toggleTodo(id, done)}
@@ -200,10 +220,15 @@ export function FridgeApp() {
       ) : null}
       {fridge.error ? <p className="status-banner is-error">{fridge.error}</p> : null}
 
-      {booth ? (
+      {booth && cameraRequest ? (
         <Booth
           mode={booth}
-          onClose={() => setBooth(null)}
+          cameraRequest={cameraRequest}
+          onRetry={() => setCameraRequest(requestCamera())}
+          onClose={() => {
+            setBooth(null);
+            setCameraRequest(null);
+          }}
           onSave={async (blobs) => {
             await fridge.savePhotos(booth, blobs);
           }}

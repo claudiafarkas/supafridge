@@ -235,21 +235,6 @@ button {
   filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.55));
 }
 
-.depth {
-  width: 16px;
-  border-radius: 14px 0 0 14px;
-  background: linear-gradient(90deg, #b7bcc2, #e6eaee);
-}
-
-.kitchen[data-style="oldschool"] .depth {
-  background: linear-gradient(90deg, #6eaea4, #d7f3ee);
-  border-radius: 28px 0 0 18px;
-}
-
-.kitchen[data-style="futuristic"] .depth {
-  background: linear-gradient(90deg, #05070d, #163044);
-}
-
 .cabinet {
   position: relative;
   height: min(920px, calc(100dvh - 108px));
@@ -304,9 +289,12 @@ button {
     radial-gradient(90% 36% at 50% 0%, rgba(255, 255, 255, 0.75), transparent 58%),
     linear-gradient(180deg, #e7f8f4 0%, #c6eee6 34%, #9fddd2 100%);
   box-shadow:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.85),
-    inset 0 0 0 7px rgba(255, 255, 255, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
     inset 0 -24px 30px rgba(50, 110, 100, 0.08);
+}
+
+.kitchen[data-style="oldschool"] .shine {
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.55), transparent 22%);
 }
 
 .kitchen[data-style="futuristic"] .door {
@@ -686,47 +674,165 @@ button {
   text-transform: uppercase;
 }
 
+.kitchen[data-style="oldschool"] .grab {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-style: italic;
+}
+
+.kitchen[data-style="oldschool"] .pin-dot {
+  background: radial-gradient(circle at 35% 35%, #fff6d0, #e0b45a 42%, #8d6230);
+}
+
 .kitchen[data-style="oldschool"] .whiteboard {
-  background: #fbfbf8;
-  border: 8px solid #d7b07a;
-  box-shadow: 0 10px 0 rgba(120, 72, 30, 0.08);
+  background: #1f3b30;
+  color: #f6edd4;
+  border: 11px solid #b5895d;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 3px #6d4b2c,
+    inset 0 0 0 6px #e6c48a,
+    0 14px 18px rgba(50, 32, 12, 0.22);
+}
+
+.kitchen[data-style="oldschool"] .whiteboard .grab {
+  color: #f6edd4;
+  font-family: var(--font-caveat), cursive;
+  font-style: normal;
+  font-size: 1.35rem;
+}
+
+.kitchen[data-style="oldschool"] .board-hint,
+.kitchen[data-style="oldschool"] .wipe,
+.kitchen[data-style="oldschool"] .note textarea,
+.kitchen[data-style="oldschool"] .todo,
+.kitchen[data-style="oldschool"] .frame-face {
+  font-family: var(--font-caveat), cursive;
+}
+
+.kitchen[data-style="oldschool"] .board-hint {
+  color: rgba(246, 237, 212, 0.62);
+  font-size: 1.45rem;
+  opacity: 1;
+}
+
+.kitchen[data-style="oldschool"] .wipe {
+  color: #f6edd4;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(246, 237, 212, 0.5);
+  font-size: 1.05rem;
+}
+
+.kitchen[data-style="oldschool"] .swatch {
+  border-color: #1f3b30;
+  box-shadow: 0 0 0 1px rgba(246, 237, 212, 0.4);
+}
+
+.kitchen[data-style="oldschool"] .swatch.is-on {
+  box-shadow: 0 0 0 2px #f6edd4;
 }
 
 .kitchen[data-style="oldschool"] .note {
-  background-image: repeating-linear-gradient(
-    180deg,
-    transparent 0 22px,
-    rgba(90, 70, 40, 0.13) 22px 23px
-  );
+  background-image: repeating-linear-gradient(180deg, transparent 0 22px, rgba(90, 70, 40, 0.16) 22px 23px);
   border-radius: 2px;
+  box-shadow: 2px 8px 12px rgba(60, 40, 20, 0.16);
+}
+
+.kitchen[data-style="oldschool"] .note textarea {
+  font-size: 1.2rem;
+  color: #3a2a22;
 }
 
 .kitchen[data-style="oldschool"] .note-lemon { background-color: #ffe98a; }
-.kitchen[data-style="oldschool"] .note-pink { background-color: #ffc2d4; }
+.kitchen[data-style="oldschool"] .note-pink { background-color: #ffc9d6; }
+.kitchen[data-style="oldschool"] .note-sky { background-color: #d5ecff; }
+.kitchen[data-style="oldschool"] .note-mint { background-color: #d7f3d4; }
 
 .kitchen[data-style="oldschool"] .frame {
-  background: linear-gradient(#f3d7a1, #c9844a);
-  padding: 0 10px 10px;
-  border-radius: 4px;
+  background: linear-gradient(145deg, #f8e7b0, #c8963e 28%, #f3d48a 52%, #a8742c);
+  padding: 0 12px 12px;
+  border-radius: 3px;
+  box-shadow:
+    0 12px 16px rgba(70, 40, 10, 0.24),
+    inset 0 0 0 2px #fff1c4,
+    inset 0 0 0 4px #8a5a28;
+}
+
+.kitchen[data-style="oldschool"] .frame .grab {
+  color: #4a3016;
+  font-size: 1.05rem;
 }
 
 .kitchen[data-style="oldschool"] .frame-face {
-  box-shadow: inset 0 0 0 3px #fff8ea;
+  background: #efe2c8;
+  color: #6a4e38;
+  font-size: 1.35rem;
+  box-shadow: inset 0 0 0 8px #f7f0e2, inset 0 0 0 9px #c4a36a;
 }
 
 .kitchen[data-style="oldschool"] .todo {
-  background: #fff7df;
-  background-image: repeating-linear-gradient(
-    180deg,
-    transparent 0 26px,
-    rgba(70, 90, 140, 0.16) 26px 27px
-  );
-  border-radius: 2px 10px 10px 2px;
+  background-color: #fbf6e8;
+  background-image:
+    linear-gradient(90deg, transparent 16px, rgba(184, 64, 58, 0.7) 16px 17px, transparent 17px),
+    repeating-linear-gradient(180deg, transparent 0 28px, rgba(86, 116, 168, 0.28) 28px 29px);
+  border: 0;
+  border-radius: 2px;
+  color: #3a2a22;
+  font-size: 1.25rem;
+  box-shadow: 0 10px 14px rgba(60, 40, 20, 0.16);
+}
+
+.kitchen[data-style="oldschool"] .todo .grab {
+  color: #7a3b32;
+  font-size: 1.15rem;
+  padding-left: 22px;
+}
+
+.kitchen[data-style="oldschool"] .todo input,
+.kitchen[data-style="oldschool"] .todo form button {
+  font-family: var(--font-caveat), cursive;
+  color: #3a2a22;
+  font-size: 1.15rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.kitchen[data-style="oldschool"] .todo input {
+  border-top-color: rgba(122, 59, 50, 0.25);
 }
 
 .kitchen[data-style="oldschool"] .strip-body {
-  background: #fff;
-  border: 1px solid #ece4d6;
+  background: #f4ead6;
+  border: 0;
+  border-radius: 2px;
+  box-shadow: 0 12px 16px rgba(60, 40, 20, 0.18);
+  gap: 8px;
+  padding: 10px 10px 8px;
+}
+
+.kitchen[data-style="oldschool"] .grab-tape {
+  background:
+    repeating-linear-gradient(-12deg, rgba(120, 90, 40, 0.12) 0 6px, transparent 6px 12px),
+    #e4d2a4;
+  min-height: 18px;
+  border-radius: 1px;
+}
+
+.kitchen[data-style="oldschool"] .strip-slot {
+  background: #e6d8be;
+  border: 5px solid #fbf6ea;
+  color: #7a6248;
+  font-family: var(--font-fraunces), Georgia, serif;
+  opacity: 1;
+}
+
+.kitchen[data-style="oldschool"] .strip-caption {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-style: italic;
+  letter-spacing: 0.12em;
+  text-transform: none;
+  font-size: 0.82rem;
 }
 
 .kitchen[data-style="futuristic"] .whiteboard,
@@ -936,6 +1042,10 @@ button {
 .primary:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+.file-pick input {
+  display: none;
 }
 
 .kitchen[data-style="futuristic"] .primary {

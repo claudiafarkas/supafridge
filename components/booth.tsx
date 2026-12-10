@@ -4,17 +4,47 @@ import { useEffect, useRef, useState } from "react";
 
 type BoothProps = {
   mode: "frame" | "strip";
+  cameraRequest: Promise<MediaStream>;
+  onRetry: () => void;
   onClose: () => void;
   onSave: (blobs: Blob[]) => Promise<void>;
 };
 
+export function requestCamera(): Promise<MediaStream> {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    return Promise.reject(new DOMException("This browser has no camera.", "NotSupportedError"));
+  }
+  return navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user" } }).catch((error: unknown) => {
+    const name = error instanceof DOMException ? error.name : "";
+    if (name === "OverconstrainedError") {
+      return navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+    }
+    throw error;
+  });
+}
+
+function cameraMessage(error: unknown): string {
+  const name = error instanceof DOMException ? error.name : "";
+  if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+    return "The browser blocked the camera. Use the camera icon in the address bar, choose Allow, then try again.";
+  }
+  if (name === "NotFoundError") return "No camera was found on this device.";
+  if (name === "NotReadableError" || name === "TrackStartError") {
+    return "Something else is using the camera. Close it, then try again.";
+  }
+  if (name === "SecurityError") return "The camera needs this page on localhost or https.";
+  if (name === "NotSupportedError") return "This browser cannot open a camera. Try Chrome or Safari.";
+  return "The camera did not start. Try again.";
+}
+
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
-export function Booth({ mode, onClose, onSave }: BoothProps) {
+export function Booth({ mode, cameraRequest, onRetry, onClose, onSave }: BoothProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const alive = useRef(true);
   const [camError, setCamError] = useState<string | null>(null);
+  const [camReady, setCamReady] = useState(false);
   const [count, setCount] = useState<number | null>(null);
   const [flash, setFlash] = useState(false);
   const [previews, setPreviews] = useState<string[]>([]);
@@ -23,31 +53,38 @@ export function Booth({ mode, onClose, onSave }: BoothProps) {
   const [shooting, setShooting] = useState(false);
 
   useEffect(() => {
-    alive.current = true;
+    let cancelled = false;
     let stream: MediaStream | null = null;
-    (async () => {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 720 } },
-          audio: false,
-        });
-        if (!alive.current) {
-          stream.getTracks().forEach((track) => track.stop());
+    setCamError(null);
+    setCamReady(false);
+    cameraRequest
+      .then(async (next) => {
+        if (cancelled) {
+          next.getTracks().forEach((track) => track.stop());
           return;
         }
-        streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          await videoRef.current.play();
-        }
-      } catch {
-        if (alive.current) setCamError("Camera is blocked. Allow it, then try the frame again.");
-      }
-    })();
+        stream = next;
+        streamRef.current = next;
+        const video = videoRef.current;
+        if (!video) return;
+        video.srcObject = next;
+        await video.play();
+        if (!cancelled) setCamReady(true);
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) setCamError(cameraMessage(error));
+      });
+    return () => {
+      cancelled = true;
+      stream?.getTracks().forEach((track) => track.stop());
+      if (streamRef.current === stream) streamRef.current = null;
+    };
+  }, [cameraRequest]);
+
+  useEffect(() => {
+    alive.current = true;
     return () => {
       alive.current = false;
-      stream?.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
     };
   }, []);
 
@@ -142,9 +179,31 @@ export function Booth({ mode, onClose, onSave }: BoothProps) {
         </div>
         {camError ? <p className="booth-error">{camError}</p> : null}
         <div className="booth-actions">
-          <button type="button" className="primary" onClick={() => void shoot()} disabled={shooting || busy || Boolean(camError)}>
-            {pending.length > 0 ? "Reshoot" : action}
-          </button>
+          {camError ? (
+            <>
+              <button type="button" className="primary" onClick={onRetry}>
+                Try the camera again
+              </button>
+              <label className="primary file-pick">
+                Choose a photo
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="user"
+                  multiple={mode === "strip"}
+                  onChange={(event) => {
+                    const files = [...(event.target.files ?? [])].slice(0, mode === "strip" ? 3 : 1);
+                    if (files.length === 0) return;
+                    void onSave(files).then(() => onClose());
+                  }}
+                />
+              </label>
+            </>
+          ) : (
+            <button type="button" className="primary" onClick={() => void shoot()} disabled={shooting || busy || !camReady}>
+              {pending.length > 0 ? "Reshoot" : camReady ? action : "Starting the camera…"}
+            </button>
+          )}
           <button type="button" className="primary hang" onClick={() => void hang()} disabled={pending.length === 0 || busy}>
             {busy ? "Hanging…" : "Hang it up"}
           </button>
