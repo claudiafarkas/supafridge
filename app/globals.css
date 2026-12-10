@@ -1,0 +1,907 @@
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.kitchen {
+  min-height: 100dvh;
+  color: #241c16;
+  transition: background 0.45s ease, color 0.45s ease;
+}
+
+.kitchen[data-style="modern"] {
+  font-family: var(--font-outfit), "Avenir Next", sans-serif;
+  background:
+    radial-gradient(40rem 24rem at 50% 110%, rgba(180, 160, 140, 0.35), transparent 60%),
+    linear-gradient(180deg, #f7f1ea 0%, #e7dfd6 70%, #d9cfc3 100%);
+}
+
+.kitchen[data-style="oldschool"] {
+  font-family: var(--font-fraunces), Georgia, serif;
+  background:
+    linear-gradient(180deg, transparent 0 72%, rgba(92, 52, 32, 0.18) 72% 100%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 14px, transparent 14px 28px),
+    linear-gradient(180deg, #f6c9a4 0%, #f0b184 70%, #e39a68 100%);
+}
+
+.kitchen[data-style="futuristic"] {
+  font-family: var(--font-syne), "Avenir Next", sans-serif;
+  color: #f4fdff;
+  background:
+    radial-gradient(30rem 18rem at 50% 100%, rgba(80, 140, 255, 0.18), transparent 70%),
+    linear-gradient(rgba(126, 231, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(126, 231, 255, 0.07) 1px, transparent 1px),
+    #070910;
+  background-size: auto, 42px 42px, 42px 42px, auto;
+}
+
+.kitchen[data-style="futuristic"] .wordmark,
+.kitchen[data-style="futuristic"] .tagline {
+  color: #f4fdff;
+  text-shadow: 0 0 14px rgba(126, 231, 255, 0.45);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 22px 0;
+  flex-wrap: wrap;
+}
+
+.wordmark {
+  margin: 0;
+  font-size: 1.55rem;
+  letter-spacing: -0.04em;
+  font-weight: 720;
+}
+
+.tagline {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+  opacity: 0.72;
+}
+
+.style-switch {
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(40, 30, 20, 0.08);
+}
+
+.kitchen[data-style="futuristic"] .style-switch {
+  background: rgba(8, 16, 32, 0.72);
+  border-color: rgba(126, 231, 255, 0.28);
+}
+
+.style-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  padding: 8px 12px;
+  color: inherit;
+}
+
+.style-switch button.is-on {
+  background: #241c16;
+  color: #fffaf4;
+}
+
+.kitchen[data-style="oldschool"] .style-switch button.is-on {
+  background: #c83b4a;
+}
+
+.kitchen[data-style="futuristic"] .style-switch button.is-on {
+  background: #123246;
+  color: #d9fbff;
+  box-shadow: 0 0 0 1px #7ee7ff, 0 0 16px rgba(126, 231, 255, 0.35);
+}
+
+.mini {
+  width: 14px;
+  height: 20px;
+  display: inline-block;
+  position: relative;
+  border-radius: 2px;
+}
+
+.mini::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: 4px;
+  width: 2px;
+  height: 8px;
+  border-radius: 2px;
+  background: rgba(40, 30, 20, 0.45);
+}
+
+.mini-modern {
+  background: linear-gradient(#f7f8fa, #c5ccd3);
+  box-shadow: inset 0 0 0 1px #8d98a3;
+}
+
+.mini-oldschool {
+  background: #fff1c9;
+  border-radius: 4px 4px 3px 3px;
+  box-shadow: inset 0 0 0 1px #d7a15a;
+}
+
+.mini-futuristic {
+  background: #0c1424;
+  box-shadow: inset 0 0 0 1px #7ee7ff;
+}
+
+.mini-futuristic::after {
+  background: #7ee7ff;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stick,
+.primary,
+.wipe,
+.text-button {
+  border: 0;
+  border-radius: 999px;
+}
+
+.stick {
+  background: #fff;
+  color: #241c16;
+  padding: 10px 14px;
+  box-shadow: 0 8px 18px rgba(50, 30, 10, 0.12);
+}
+
+.kitchen[data-style="futuristic"] .stick {
+  background: transparent;
+  color: #dff8ff;
+  box-shadow: inset 0 0 0 1px #7ee7ff;
+}
+
+.live {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.live.is-live::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #1f9d55;
+  box-shadow: 0 0 0 4px rgba(31, 157, 85, 0.16);
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  padding: 12px 16px 28px;
+}
+
+.fridge {
+  display: flex;
+  filter: drop-shadow(0 28px 24px rgba(40, 24, 10, 0.28));
+}
+
+.kitchen[data-style="futuristic"] .fridge {
+  filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.55));
+}
+
+.depth {
+  width: 16px;
+  border-radius: 14px 0 0 14px;
+  background: linear-gradient(90deg, #b7bcc2, #e6eaee);
+}
+
+.kitchen[data-style="oldschool"] .depth {
+  background: linear-gradient(90deg, #e4c98a, #fff6d8);
+}
+
+.kitchen[data-style="futuristic"] .depth {
+  background: linear-gradient(90deg, #05070d, #163044);
+}
+
+.door {
+  position: relative;
+  width: min(470px, calc(100vw - 48px));
+  height: min(760px, calc(100dvh - 132px));
+  min-height: 560px;
+  border-radius: 8px 22px 22px 8px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #fbfcfd 0%, #e4e8ed 46%, #cfd5dc 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+    inset -18px 0 24px rgba(90, 100, 110, 0.08);
+}
+
+.kitchen[data-style="oldschool"] .door {
+  border-radius: 46px 46px 28px 28px;
+  background:
+    radial-gradient(120px 80px at 50% 0%, rgba(255, 255, 255, 0.7), transparent 70%),
+    linear-gradient(180deg, #fff8e4 0%, #f7e7b4 40%, #f3d98a 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 248, 230, 0.8),
+    inset 0 0 0 8px rgba(214, 156, 72, 0.28);
+}
+
+.kitchen[data-style="futuristic"] .door {
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(126, 231, 255, 0.16), transparent 18%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.05), transparent 30%),
+    linear-gradient(180deg, #10192b 0%, #0b1220 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(126, 231, 255, 0.7),
+    inset 0 0 40px rgba(80, 140, 255, 0.18),
+    0 0 32px rgba(80, 200, 255, 0.16);
+}
+
+.shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.28), transparent 28% 70%, rgba(255, 255, 255, 0.08));
+}
+
+.kitchen[data-style="futuristic"] .shine {
+  background:
+    linear-gradient(180deg, transparent 0 8%, rgba(126, 231, 255, 0.05) 8% 9%, transparent 9%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.08), transparent 24%);
+}
+
+.handle {
+  position: absolute;
+  right: 14px;
+  top: 16%;
+  width: 11px;
+  height: 24%;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #9aa3ad, #f7f8fa 45%, #8e98a2);
+  box-shadow: 2px 2px 4px rgba(40, 40, 40, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  z-index: 30;
+  pointer-events: none;
+}
+
+.kitchen[data-style="oldschool"] .handle {
+  width: 22px;
+  right: 18px;
+  top: 20%;
+  height: 26%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #8d8f93, #f4f5f6 40%, #b9bbbf 70%, #6e7074);
+}
+
+.kitchen[data-style="futuristic"] .handle {
+  width: 3px;
+  right: 16px;
+  border-radius: 99px;
+  background: #7ee7ff;
+  box-shadow: 0 0 12px #7ee7ff;
+}
+
+.badge {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 1;
+  letter-spacing: 0.22em;
+  font-size: 0.68rem;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.magnet {
+  position: absolute;
+  user-select: none;
+}
+
+.grab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 8px;
+  touch-action: none;
+  cursor: grab;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.grab:active {
+  cursor: grabbing;
+}
+
+.pin-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #d4534a 45%, #8e241d);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  flex: none;
+}
+
+.note {
+  width: 26%;
+  min-height: 16%;
+  padding: 0 0 8px;
+  background: #fff4a8;
+  box-shadow: 0 10px 16px rgba(40, 30, 10, 0.16);
+}
+
+.note textarea {
+  display: block;
+  width: 100%;
+  min-height: 104px;
+  border: 0;
+  resize: none;
+  background: transparent;
+  padding: 0 10px 8px;
+  outline: none;
+  user-select: text;
+  line-height: 1.35;
+}
+
+.note-lemon { background: #fff3a1; }
+.note-pink { background: #ffd0e0; }
+.note-sky { background: #d7ecff; }
+.note-mint { background: #d8f5df; }
+
+.note-x,
+.todo li button {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  border: 0;
+  background: transparent;
+  width: 22px;
+  height: 22px;
+  line-height: 1;
+  opacity: 0.55;
+}
+
+.grab-note {
+  justify-content: center;
+  color: transparent;
+  min-height: 18px;
+}
+
+.grab-note span:last-child {
+  display: none;
+}
+
+.whiteboard {
+  width: 54%;
+  height: 36%;
+  display: flex;
+  flex-direction: column;
+  background: #f7f8f6;
+  border: 1px solid rgba(30, 30, 30, 0.12);
+  box-shadow: 0 12px 18px rgba(40, 30, 10, 0.12);
+}
+
+.board {
+  position: relative;
+  flex: 1;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.board svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.board-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  opacity: 0.4;
+  pointer-events: none;
+  font-size: 0.85rem;
+}
+
+.board-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 8px;
+}
+
+.swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+  padding: 0;
+}
+
+.swatch.is-on {
+  box-shadow: 0 0 0 2px #241c16;
+}
+
+.wipe {
+  margin-left: auto;
+  background: transparent;
+  border-radius: 999px;
+  padding: 2px 8px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.frame {
+  width: 32%;
+  height: 28%;
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px 8px;
+  background: #1b1b1b;
+  color: #f6f1ea;
+  box-shadow: 0 14px 18px rgba(0, 0, 0, 0.2);
+}
+
+.frame-face {
+  flex: 1;
+  border: 0;
+  padding: 0;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.2), transparent 40%),
+    #d7dde6;
+  color: #3d4652;
+  overflow: hidden;
+}
+
+.frame-face img,
+.strip-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.strip {
+  width: 24%;
+  height: 42%;
+  display: flex;
+  flex-direction: column;
+}
+
+.grab-tape {
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.35);
+  color: transparent;
+  min-height: 16px;
+}
+
+.grab-tape span:last-child {
+  display: none;
+}
+
+.strip-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 0;
+  padding: 8px 8px 6px;
+  background: #f7f4ee;
+  color: #241c16;
+  box-shadow: 0 12px 16px rgba(40, 30, 10, 0.16);
+}
+
+.strip-slot {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  background: #ece7df;
+  overflow: hidden;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.strip-caption {
+  text-align: center;
+  letter-spacing: 0.28em;
+  font-size: 0.68rem;
+  padding-top: 2px;
+}
+
+.todo {
+  width: 48%;
+  height: 34%;
+  display: flex;
+  flex-direction: column;
+  background: #fffdf8;
+  box-shadow: 0 12px 18px rgba(40, 30, 10, 0.12);
+  border: 1px solid rgba(40, 30, 20, 0.06);
+}
+
+.todo ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px;
+  overflow: auto;
+  flex: 1;
+}
+
+.todo li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 22px 3px 0;
+  font-size: 0.92rem;
+}
+
+.todo li button {
+  position: absolute;
+}
+
+.todo label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  flex: 1;
+}
+
+.todo .is-done span {
+  text-decoration: line-through;
+  opacity: 0.45;
+}
+
+.todo-empty {
+  opacity: 0.5;
+  padding: 8px 0;
+}
+
+.todo form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 8px 8px;
+}
+
+.todo input {
+  width: 100%;
+  border: 0;
+  border-top: 1px dashed rgba(40, 30, 20, 0.2);
+  background: transparent;
+  padding: 8px 2px 2px;
+  outline: none;
+  user-select: text;
+}
+
+.todo form button {
+  border: 0;
+  background: transparent;
+  padding: 6px 2px 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.kitchen[data-style="oldschool"] .whiteboard {
+  background: #fbfbf8;
+  border: 8px solid #d7b07a;
+  box-shadow: 0 10px 0 rgba(120, 72, 30, 0.08);
+}
+
+.kitchen[data-style="oldschool"] .note {
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0 22px,
+    rgba(90, 70, 40, 0.13) 22px 23px
+  );
+  border-radius: 2px;
+}
+
+.kitchen[data-style="oldschool"] .note-lemon { background-color: #ffe98a; }
+.kitchen[data-style="oldschool"] .note-pink { background-color: #ffc2d4; }
+
+.kitchen[data-style="oldschool"] .frame {
+  background: linear-gradient(#f3d7a1, #c9844a);
+  padding: 0 10px 10px;
+  border-radius: 4px;
+}
+
+.kitchen[data-style="oldschool"] .frame-face {
+  box-shadow: inset 0 0 0 3px #fff8ea;
+}
+
+.kitchen[data-style="oldschool"] .todo {
+  background: #fff7df;
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0 26px,
+    rgba(70, 90, 140, 0.16) 26px 27px
+  );
+  border-radius: 2px 10px 10px 2px;
+}
+
+.kitchen[data-style="oldschool"] .strip-body {
+  background: #fff;
+  border: 1px solid #ece4d6;
+}
+
+.kitchen[data-style="futuristic"] .whiteboard,
+.kitchen[data-style="futuristic"] .todo,
+.kitchen[data-style="futuristic"] .note,
+.kitchen[data-style="futuristic"] .strip-body,
+.kitchen[data-style="futuristic"] .frame {
+  background: rgba(8, 16, 32, 0.78);
+  color: #e7fbff;
+  border: 1px solid rgba(126, 231, 255, 0.55);
+  box-shadow: 0 0 18px rgba(80, 180, 255, 0.12);
+  backdrop-filter: blur(6px);
+}
+
+.kitchen[data-style="futuristic"] .note-lemon,
+.kitchen[data-style="futuristic"] .note-pink,
+.kitchen[data-style="futuristic"] .note-sky,
+.kitchen[data-style="futuristic"] .note-mint {
+  background: rgba(10, 22, 40, 0.8);
+}
+
+.kitchen[data-style="futuristic"] .board svg {
+  filter: drop-shadow(0 0 2px rgba(126, 231, 255, 0.85));
+}
+
+.kitchen[data-style="futuristic"] .frame-face,
+.kitchen[data-style="futuristic"] .strip-slot {
+  background: #071018;
+  color: #9ad7e4;
+}
+
+.kitchen[data-style="futuristic"] .todo input,
+.kitchen[data-style="futuristic"] .wipe {
+  color: inherit;
+  border-color: rgba(126, 231, 255, 0.35);
+}
+
+.kitchen[data-style="futuristic"] .swatch.is-on {
+  box-shadow: 0 0 0 2px #7ee7ff;
+}
+
+.kitchen[data-style="modern"] .whiteboard,
+.kitchen[data-style="modern"] .todo,
+.kitchen[data-style="modern"] .note,
+.kitchen[data-style="modern"] .frame,
+.kitchen[data-style="modern"] .strip-body {
+  border-radius: 12px;
+}
+
+.kitchen[data-style="modern"] .frame {
+  background: #f4f6f8;
+  color: #1d242c;
+  border: 1px solid #d5dbe2;
+  padding: 0 7px 7px;
+}
+
+.kitchen[data-style="modern"] .frame-face {
+  border-radius: 8px;
+}
+
+.status-banner {
+  margin: 0 auto 18px;
+  width: min(720px, calc(100% - 32px));
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #241c16;
+  font-size: 0.92rem;
+}
+
+.status-banner code {
+  font-size: 0.84em;
+}
+
+.kitchen[data-style="futuristic"] .status-banner {
+  background: rgba(8, 16, 32, 0.8);
+  color: #dff8ff;
+}
+
+.status-banner.is-error {
+  background: #ffe1dc;
+  color: #6d2218;
+}
+
+.booth-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 10, 8, 0.62);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 40;
+}
+
+.booth {
+  width: min(560px, 100%);
+  background: #fffaf4;
+  color: #241c16;
+  border-radius: 22px;
+  padding: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+.kitchen[data-style="futuristic"] .booth {
+  background: #0d1524;
+  color: #e7fbff;
+  box-shadow: 0 0 0 1px rgba(126, 231, 255, 0.4), 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.booth-top,
+.booth-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.booth h2,
+.eyebrow {
+  margin: 0;
+}
+
+.eyebrow {
+  opacity: 0.6;
+  font-size: 0.82rem;
+}
+
+.booth-stage {
+  position: relative;
+  margin: 14px 0;
+  aspect-ratio: 4 / 3;
+  background: #111;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.booth-stage video,
+.booth-still,
+.booth-strip {
+  width: 100%;
+  height: 100%;
+}
+
+.booth-stage video {
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.hidden-video {
+  opacity: 0;
+}
+
+.booth-still img,
+.booth-strip {
+  position: absolute;
+  inset: 0;
+}
+
+.booth-still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.booth-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: #f7f4ee;
+}
+
+.booth-strip img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+}
+
+.countdown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 6rem;
+  color: white;
+  text-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.flash {
+  position: absolute;
+  inset: 0;
+  background: white;
+}
+
+.booth-error {
+  margin: 0 0 10px;
+  color: #9f2d22;
+}
+
+.primary {
+  background: #241c16;
+  color: #fffaf4;
+  padding: 10px 16px;
+}
+
+.primary:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.kitchen[data-style="futuristic"] .primary {
+  background: #123246;
+  box-shadow: inset 0 0 0 1px #7ee7ff;
+}
+
+.text-button {
+  background: transparent;
+  color: inherit;
+  padding: 8px 10px;
+}
+
+@media (max-width: 720px) {
+  .topbar {
+    padding-inline: 14px;
+  }
+
+  .style-switch button {
+    padding-inline: 8px;
+    font-size: 0.86rem;
+  }
+
+  .door {
+    min-height: 620px;
+    height: 760px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kitchen {
+    transition: none;
+  }
+}
